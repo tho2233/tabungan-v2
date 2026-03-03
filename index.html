@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catatan Keuangan</title>
+
+<style>
+*{
+  box-sizing: border-box;
+  margin:0;
+  padding:0;
+  font-family: Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#eaeaea;
+}
+
+/* ===== CONTAINER ===== */
+.container{
+  width:100%;
+  max-width:400px;
+  padding:20px;
+  border-radius:20px;
+  background:#ffffff;
+  position:relative;
+  border:3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* RGB BORDER */
+.container::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:3px;
+  border-radius:20px;
+  background: linear-gradient(
+    45deg,
+    red, orange, yellow, green,
+    cyan, blue, violet, red
+  );
+  background-size:400%;
+  animation: rgb 6s linear infinite;
+  z-index:-1;
+}
+
+@keyframes rgb{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+h1{
+  text-align:center;
+  margin-bottom:15px;
+  color:#c94f4f;
+}
+
+/* ===== TAB MODE ===== */
+.mode{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.mode button{
+  flex:1;
+  padding:8px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.active{
+  background:#5bb4d8;
+  color:white;
+}
+
+/* ===== INPUT ===== */
+input{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+/* ===== BUTTON TAMBAH ===== */
+.tambah{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:20px;
+  background:#7ecf9a;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  margin-bottom:15px;
+}
+
+/* ===== SALDO ===== */
+.saldo{
+  margin-bottom:10px;
+  font-weight:bold;
+}
+
+/* ===== TABLE ===== */
+table{
+  width:100%;
+  font-size:13px;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:5px;
+  text-align:center;
+  word-wrap:break-word;
+}
+
+th{
+  font-weight:bold;
+}
+
+.hapus{
+  background:red;
+  color:white;
+  border:none;
+  padding:3px 6px;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Catatan Keuangan</h1>
+
+  <div class="mode">
+    <button id="tabunganBtn" class="active">Tabungan</button>
+    <button id="pengeluaranBtn">Pengeluaran</button>
+  </div>
+
+  <input type="text" id="nama" placeholder="Nama barang">
+  <input type="number" id="nominal" placeholder="Nominal">
+
+  <button class="tambah" onclick="tambahData()">Tambah</button>
+
+  <div class="saldo">
+    Saldo Saat Ini: Rp <span id="saldo">0</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Nominal</th>
+        <th>Tanggal</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="tabelData"></tbody>
+  </table>
+</div>
+
+<script>
+let saldo = 0;
+let mode = "tabungan";
+
+const saldoEl = document.getElementById("saldo");
+const tabel = document.getElementById("tabelData");
+
+document.getElementById("tabunganBtn").onclick = function(){
+  mode="tabungan";
+  this.classList.add("active");
+  document.getElementById("pengeluaranBtn").classList.remove("active");
+};
+
+document.getElementById("pengeluaranBtn").onclick = function(){
+  mode="pengeluaran";
+  this.classList.add("active");
+  document.getElementById("tabunganBtn").classList.remove("active");
+};
+
+function formatRupiah(angka){
+  return angka.toLocaleString("id-ID");
+}
+
+function tambahData(){
+  const nama = document.getElementById("nama").value;
+  const nominal = parseInt(document.getElementById("nominal").value);
+
+  if(!nama || !nominal) return alert("Isi semua dulu!");
+
+  const tanggal = new Date().toLocaleDateString("id-ID");
+
+  if(mode==="tabungan"){
+    saldo += nominal;
+  } else {
+    saldo -= nominal;
+  }
+
+  saldoEl.textContent = formatRupiah(saldo);
+
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${nama}</td>
+    <td>Rp ${formatRupiah(nominal)}</td>
+    <td>${tanggal}</td>
+    <td><button class="hapus" onclick="hapusData(this, ${nominal})">X</button></td>
+  `;
+
+  tabel.appendChild(row);
+
+  document.getElementById("nama").value="";
+  document.getElementById("nominal").value="";
+}
+
+function hapusData(btn, nominal){
+  const row = btn.parentElement.parentElement;
+
+  if(mode==="tabungan"){
+    saldo -= nominal;
+  } else {
+    saldo += nominal;
+  }
+
+  saldoEl.textContent = formatRupiah(saldo);
+  row.remove();
+}
+</script>
+
+</body>
+</html>
